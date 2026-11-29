@@ -1,0 +1,6 @@
+airline,with same-plane features,without same-plane features,difference
+AA,0.35,0.192,0.158
+DL,0.272,0.102,0.17
+UA,0.304,0.129,0.175
+WN,0.525,0.25,0.275
+ALL,0.419,0.2,0.219

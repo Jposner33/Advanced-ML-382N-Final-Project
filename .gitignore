@@ -1,0 +1,11 @@
+# Data files are too large for GitHub; see README for download links
+Data/
+*.parquet
+*.npy
+*.pkl
+*.zip
+
+# Notebook and Python clutter
+.ipynb_checkpoints/
+__pycache__/
+.DS_Store

@@ -1,0 +1,248 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Big 4 Delay Savings Calculator</title><style>@import url("https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap");
+/* VOICE work: a newspaper graphics-desk calculator for a class presentation
+   IDEA the interactive graphic a business desk would run beside the story
+   PICTURE live bars of each airline's net savings, plus the savings-vs-action-cost curve with a moving marker
+   COLOUR pale pink ground, near-black ink, one fixed hue per airline (validated), claret for "below zero"
+   TYPE Libre Franklin 800 + Libre Franklin
+   LAYOUT laptop: title row, then controls left / bars right, curve full width; phone: title, bars, controls, curve */
+:root{color-scheme:light;--bg:light-dark(#fff1ec,#1c1512);--panel:light-dark(#fff8f5,#261d19);--ink:light-dark(#1a1817,#f3ebe7);--mute:light-dark(#5e5450,#b5a9a3);--rule:light-dark(#e7cfc6,#3d302a);--neg:light-dark(#a3123f,#e5527c);--AA:light-dark(#008f9e,#1fa5b0);--DL:light-dark(#a3123f,#e5527c);--UA:light-dark(#a8740c,#bd8a26);--WN:light-dark(#5b4ea8,#8f7fe6)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(30px,4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;max-width:22ch}
+h2{font-weight:800;font-size:clamp(22px,2.6vw,30px);line-height:1.1;letter-spacing:-.015em;margin:0 0 8px}
+.lede{color:var(--mute);max-width:68ch;margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);margin-top:28px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:20px}
+.lab{font-weight:600;font-size:14px;margin:0 0 8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.seg button{font:500 14px "Libre Franklin",sans-serif;min-height:40px;padding:0 14px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:20px;cursor:pointer}
+.seg button:hover{border-color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.seg button:focus-visible,input:focus-visible{outline:2px solid var(--AA);outline-offset:2px}
+.big{font-weight:800;font-size:clamp(40px,5vw,60px);line-height:1;letter-spacing:-.02em;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--ink);height:32px;margin:4px 0 0}
+.ticks{position:relative;height:20px;font-size:13px;color:var(--mute);margin:0 8px 16px}.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}.ticks span:first-child{transform:none}.ticks span:last-child{transform:translateX(-100%)}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+.rows{display:grid;gap:12px;margin-top:16px}
+.row{display:grid;grid-template-columns:124px minmax(0,1fr) 78px;gap:10px;align-items:center}
+.row .n{font-weight:600;font-size:15px}
+.row .v{font-weight:600;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.track{position:relative;height:30px;overflow:hidden}
+.zero{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--mute)}
+.bar{position:absolute;top:0;height:30px;border-radius:0 4px 4px 0;transition:left .35s,width .35s}
+.bar.neg{border-radius:4px 0 0 4px;background:repeating-linear-gradient(135deg,var(--neg) 0 3px,transparent 3px 7px);border:1px solid var(--neg)}
+.rank{display:inline-block;width:22px;font-weight:800}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.fig{position:relative;height:300px;margin-top:18px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:13px "Libre Franklin",sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:16px;margin-top:8px}
+.kpis div{border-top:2px solid var(--ink);padding-top:8px}
+.kpis b{display:block;font-size:26px;font-weight:800;line-height:1.1;white-space:nowrap}
+.kpis span{font-size:14px;color:var(--mute)}
+.foot{font-size:14px;color:var(--mute);max-width:80ch}
+.foot p{margin:0 0 8px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.out{order:-1}.st{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:440px){.row{grid-template-columns:112px minmax(0,1fr) 66px}.panel{padding:14px}}
+@media(prefers-reduced-motion:reduce){.bar{transition:none}}</style></head><body><section class="band"><div class="wrap">
+<h1>American saves the most from predicting delays, at almost any setting</h1>
+<p class="lede">Net savings from acting on flights the model flags before departure, Oct–Dec 2023 test data (3 months). Each action costs the airline money and prevents a share of the delay. Move the cost and watch where the savings run out.</p>
+
+<div class="grid">
+ <div class="panel">
+  <p class="lab">Model</p>
+  <div class="seg" id="model">
+   <button data-v="close" aria-pressed="true">Close to departure</button>
+   <button data-v="early" aria-pressed="false">Early warning</button>
+  </div>
+  <p class="note" id="modelNote" style="margin:-8px 0 16px"></p>
+  <label class="lab" for="cost">Cost of one action (spare crew, swap aircraft, extra ground staff)</label>
+  <div class="big" id="costBig">$1,000</div>
+  <input type="range" id="cost" min="0" max="8" step="1" value="3">
+  <div class="ticks" id="ticks"></div>
+  <p class="note">Held at our main case: 25% of a flagged flight's controllable delay prevented, missed connections at $150 each. A false alarm costs the full action.</p>
+ </div>
+ <div class="out panel">
+  <div class="head"><div><p class="lab" style="margin:0">Net savings, Oct–Dec</p><div class="big" id="lead">$5.30M</div></div><div style="text-align:right"><p class="lab" style="margin:0">All four airlines</p><b id="tot" style="font-size:22px">$13.62M</b></div></div>
+  <p class="note" id="leadNote"></p>
+  <div class="rows" id="rows1"></div>
+ </div>
+</div>
+
+<div class="panel" style="margin-top:24px">
+ <p class="lab" style="margin:0">Savings fall fast as the action gets more expensive</p>
+ <p class="note" style="margin:2px 0 0">Net savings by action cost, same model. The marker follows the slider.</p>
+ <div class="fig" id="curve"><svg role="img" aria-label="Line chart of each airline's net savings by action cost"></svg></div>
+</div>
+</div></section>
+
+<section class="band" style="background:var(--panel);border-top:1px solid var(--rule)"><div class="wrap">
+<h2>Stress-test the assumptions</h2>
+<p class="lede">The 54 scenarios from notebook 05, close-to-departure model. Change any assumption: the order of the other three airlines moves, American's lead per flight does not.</p>
+<div class="grid">
+ <div>
+  <div class="st">
+   <div><p class="lab">Share of delay prevented</p><div class="seg" id="eff"><button data-v="0.1">10%</button><button data-v="0.25" aria-pressed="true">25%</button><button data-v="0.5">50%</button></div></div>
+   <div><p class="lab">Action cost</p><div class="seg" id="ac"><button data-v="500">$500</button><button data-v="1000" aria-pressed="true">$1,000</button><button data-v="2000">$2,000</button></div></div>
+   <div><p class="lab">Missed connections</p><div class="seg" id="conn"><button data-v="none">None</button><button data-v="low">Low</button><button data-v="main" aria-pressed="true">Main</button><button data-v="high">High</button></div></div>
+   <div><p class="lab">Cost per delay minute</p><div class="seg" id="lvl"><button data-v="gate">Gate</button><button data-v="base" aria-pressed="true">Base</button><button data-v="total">Total</button></div></div>
+  </div>
+  <p class="note" id="assume"></p>
+ </div>
+ <div class="out">
+  <div class="kpis">
+   <div><b id="k1"></b><span>most in total dollars</span></div>
+   <div><b id="k2"></b><span>most per flight flown</span></div>
+  </div>
+  <div class="rows" id="rows2"></div>
+  <p class="note" id="pf"></p>
+ </div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap"><div class="foot">
+<p><b>How to read it.</b> Net savings = aircraft cost avoided + missed connections avoided − cost of every action taken, including false alarms. Each airline's flag cutoff was chosen on September data, then tested once on Oct–Dec. Zero means the best September cutoff flagged nothing; below zero (hatched) means the September cutoff lost money in Oct–Dec.</p>
+<p><b>Assumptions.</b> Base cost per minute from Form 41 (AA $104, DL $99, UA $108, WN $70). Gate = crew and maintenance without fuel (about half of base); total = all aircraft operating cost (about 113% of base). Connections: 140 passengers per flight; main = 40% connect at hubs, 8% elsewhere, $150 per miss; low = 30% at hubs, $75; high = 50% at hubs, $300; none = aircraft cost only. Gate and total were run with the main connection setting only.</p>
+<p>Source: team notebook 05 (05_savings_by_action_cost.csv, 05_sensitivity.csv, 05_sensitivity_cost_level.csv). Posner, Singh, Raghunatha, Lomelin, Vargas, AML 2026.</p>
+</div></div></section><script>
+{
+const AL=['AA','DL','UA','WN'],NM={AA:'American',DL:'Delta',UA:'United',WN:'Southwest'};
+const FL={AA:232336,DL:246406,UA:183157,WN:377122};
+const COSTS=[250,500,750,1000,1500,2000,3000,4000,5000];
+const CURVE={close:{AA:[20406994,10620262,7453102,5304111,2548486,939078,26239,-51490,-27079],DL:[5733192,3603651,3011850,2246545,1160467,487779,-1509,0,0],UA:[7368323,4509834,3480601,2593547,1275353,545333,49430,0,0],WN:[17152621,10143960,6283905,3479232,726485,18188,0,0,0]},
+early:{AA:[17115436,1826972,-328459,-92690,-53360,-125360,-63369,-7702,-9702],DL:[251071,-477393,-324429,-166685,-84295,-137795,-13030,-21030,-29030],UA:[2616455,-505792,-929693,-266042,-262437,-89461,-42000,0,0],WN:[3764313,-996012,-294293,-280257,0,0,0,0,0]}};
+const NOMODEL_AA_250=15165837;
+// $M by effect|cost|connections (base cost per minute)
+const S={};
+`0.1|500|none|.6843|.3037|.2271|.1154
+0.1|500|low|.9523|.4118|.4039|.2910
+0.1|500|main|1.4733|.6153|.6828|.6188
+0.1|500|high|2.6970|1.1958|1.4487|1.8053
+0.1|1000|none|-.0090|.0036|-.0042|0
+0.1|1000|low|.0115|.0087|.0149|0
+0.1|1000|main|.0912|.0420|.0212|0
+0.1|1000|high|.5067|.2131|.3447|.0070
+0.1|2000|none|0|0|0|0
+0.1|2000|low|0|0|0|0
+0.1|2000|main|-.0116|0|0|0
+0.1|2000|high|-.0291|0|0|0
+0.25|500|none|7.0454|2.3951|2.5262|5.2992
+0.25|500|low|8.5247|2.5492|3.3345|7.2799
+0.25|500|main|10.6203|3.6037|4.5098|10.1440
+0.25|500|high|16.4993|5.6759|7.6349|17.6418
+0.25|1000|none|2.9811|1.1595|1.1281|1.0857
+0.25|1000|low|3.9008|1.4688|1.7434|1.9310
+0.25|1000|main|5.3041|2.2465|2.5935|3.4792
+0.25|1000|high|9.3462|3.9808|5.0124|8.3094
+0.25|2000|none|.1952|.1586|-.0376|0
+0.25|2000|low|.3481|.2946|.1508|.0030
+0.25|2000|main|.9391|.4878|.5453|.0182
+0.25|2000|high|3.2110|1.4939|1.9921|.7387
+0.5|500|none|25.9628|6.7883|8.9554|20.4358
+0.5|500|low|32.8563|8.8623|11.7365|26.5736
+0.5|500|main|42.6835|11.8608|15.4430|34.8352
+0.5|500|high|72.9566|17.3026|25.8578|54.9796
+0.5|1000|none|14.0909|4.7902|5.0524|10.5983
+0.5|1000|low|17.4024|5.2361|6.8723|14.9279
+0.5|1000|main|22.1688|7.5529|9.5500|21.1063
+0.5|1000|high|35.4173|12.2107|16.5682|36.8524
+0.5|2000|none|5.9621|2.3191|2.2562|2.1714
+0.5|2000|low|8.1151|3.0795|3.6838|4.1530
+0.5|2000|main|11.4081|4.8505|5.6990|7.7309
+0.5|2000|high|20.8142|8.8157|11.3114|18.4767
+gate|0.1|500|.1963|.0799|.0882|.0028
+gate|0.1|1000|-.0170|0|0|0
+gate|0.1|2000|0|0|0|0
+gate|0.25|500|4.3721|1.7247|2.0487|3.6304
+gate|0.25|1000|1.3948|.5723|.7066|.2881
+gate|0.25|2000|.0108|-.0172|0|0
+gate|0.5|500|16.8167|5.7530|7.0591|17.0143
+gate|0.5|1000|9.6210|3.8037|4.6208|8.0719
+gate|0.5|2000|3.5558|1.4863|1.8734|1.0980
+total|0.1|500|2.0139|.7122|.8966|.9681
+total|0.1|1000|.1821|.1090|.0814|.0014
+total|0.1|2000|-.0451|0|0|0
+total|0.25|500|13.0974|4.2683|5.2319|12.2604
+total|0.25|1000|6.9748|2.7199|3.1088|4.8308
+total|0.25|2000|1.5366|.6750|.7622|.1039
+total|0.5|500|55.3375|13.3159|17.5799|40.2191
+total|0.5|1000|27.2047|8.8823|10.9940|25.3170
+total|0.5|2000|14.7997|5.7971|6.7396|10.4687`.split('\n').forEach(l=>{const p=l.split('|');if(p[0]==='gate'||p[0]==='total'){S[p[0]+'|'+(+p[1])+'|'+p[2]+'|main']=p.slice(3).map(Number)}else{S['base|'+(+p[0])+'|'+p[1]+'|'+p[2]]=p.slice(3).map(Number)}});
+
+const $=id=>document.getElementById(id);
+const money=v=>{const a=Math.abs(v),s=v<0?'−':'';return a>=995000?s+'$'+(a/1e6).toFixed(2)+'M':a<500?'$0':s+'$'+Math.round(a/1000)+'k'};
+const col=a=>`var(--${a})`;
+let st={model:'close',i:3,eff:0.25,ac:1000,conn:'main',lvl:'base'};
+
+function bars(el,vals){
+  const pos=Math.max(0,...vals),neg=Math.max(0,-Math.min(...vals)),range=Math.max(pos+neg,1);
+  const z=neg/range;const order=AL.map((a,k)=>[a,vals[k]]).sort((p,q)=>q[1]-p[1]);
+  el.innerHTML=order.map(([a,v],r)=>{const w=Math.abs(v)/range*100;
+    const style=v>=0?`left:${z*100}%;width:${w}%;background:${col(a)}`:`left:${z*100-w}%;width:${w}%`;
+    return `<div class="row"><span class="n"><span class="rank">${v>0?r+1:'–'}</span>${NM[a]}</span><div class="track"><div class="zero" style="left:${z*100}%"></div><div class="bar ${v<0?'neg':''}" style="${style}"></div></div><span class="v">${money(v)}</span></div>`}).join('');
+}
+
+function top1(){
+  const c=CURVE[st.model],vals=AL.map(a=>c[a][st.i]);
+  $('costBig').textContent='$'+COSTS[st.i].toLocaleString('en-US');
+  bars($('rows1'),vals);
+  const best=Math.max(...vals),k=vals.indexOf(best),tot=vals.reduce((s,v)=>s+v,0);
+  $('lead').textContent=best>0?money(best):'$0';
+  $('tot').textContent=money(tot);
+  let note=best>0?`${NM[AL[k]]} leads at $${(best/FL[AL[k]]).toFixed(2)} saved per flight flown.`:'No airline makes money at this cost: the action costs more than the delay it prevents.';
+  if(st.i===0)note+=` At $250, flagging every American flight would also pay (${money(NOMODEL_AA_250)}), so the model adds ${money(c.AA[0]-NOMODEL_AA_250)} on top of that.`;
+  $('leadNote').textContent=note;
+  $('modelNote').textContent=st.model==='close'?'Knows how late the plane was on its previous block of flights. Test PR-AUC 0.42 vs 0.11 by chance.':'Built without the plane\'s earlier delay, so it can warn sooner. Test PR-AUC 0.20.';
+  draw();
+}
+
+function top2(){
+  const key=`${st.lvl}|${st.eff}|${st.ac}|${st.conn}`,v=S[key].map(x=>x*1e6);
+  bars($('rows2'),v);
+  const mx=Math.max(...v);
+  const pf=AL.map((a,k)=>v[k]/FL[a]),bp=Math.max(...pf);
+  $('k1').textContent=mx>=50000?NM[AL[v.indexOf(mx)]]:'Nobody';
+  $('k2').textContent=mx>=50000?NM[AL[pf.indexOf(bp)]]:'Nobody';
+  $('pf').textContent=mx>=50000?'Per flight flown: '+AL.map((a,k)=>`${NM[a]} $${pf[k].toFixed(2)}`).join(' · '):'Under $50k for every airline: at this setting acting barely pays for anyone.';
+  document.querySelectorAll('#conn button').forEach(b=>b.disabled=st.lvl!=='base'&&b.dataset.v!=='main');
+  $('assume').textContent=st.lvl==='base'?'Base cost per minute: each airline\'s Form 41 rate.':`${st.lvl==='gate'?'Gate: crew and maintenance only, about half the base rate':'Total: all aircraft operating cost, about 113% of base'}. Run with the main connection setting only.`;
+}
+
+function draw(){
+  const s=$('curve').querySelector('svg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const c=CURVE[st.model],m={l:52,r:20,t:12,b:30};
+  const all=AL.flatMap(a=>c[a]),hi=Math.max(...all),lo=Math.min(0,...all);
+  const step=hi>12e6?5e6:hi>4e6?2e6:1e6,yMax=Math.ceil(hi/step)*step,yMin=lo>-step/8?0:Math.floor(lo/step)*step;
+  const x=i=>m.l+i*(W-m.l-m.r)/(COSTS.length-1),y=v=>m.t+(yMax-v)/(yMax-yMin)*(H-m.t-m.b);
+  let g='';
+  for(let v=yMin;v<=yMax+1;v+=step)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)" ${v===0?'stroke-width="1.5" stroke="var(--mute)"':''}/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${v===0?'$0':(v<0?'−$':'$')+Math.abs(v)/1e6+'M'}</text>`;
+  COSTS.forEach((cv,i)=>{if(W<520&&i%2)return;g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">$${cv>=1000?cv/1000+'k':cv}</text>`});
+  g+=`<line x1="${x(st.i)}" x2="${x(st.i)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)" stroke-dasharray="3 3"/>`;
+  const ends=AL.map(a=>({a,y:y(c[a][0])})).sort((p,q)=>p.y-q.y);
+  for(let k=1;k<ends.length;k++)if(ends[k].y-ends[k-1].y<16)ends[k].y=ends[k-1].y+16;
+  AL.forEach(a=>{const pts=c[a].map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+    g+=`<polyline points="${pts}" fill="none" stroke="${col(a)}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    g+=`<circle cx="${x(st.i)}" cy="${y(c[a][st.i])}" r="5" fill="${col(a)}" stroke="var(--panel)" stroke-width="2"/>`;
+    if(W>=520){const e=ends.find(o=>o.a===a);g+=`<text x="${x(0)+8}" y="${e.y+4}" style="fill:${col(a)};font-weight:600">${NM[a]}</text>`}});
+  if(W<520)g+=AL.map((a,k)=>`<text x="${m.l+8+k*((W-m.l)/4)}" y="${m.t+12}" style="fill:${col(a)};font-weight:600">${NM[a]}</text>`).join('');
+  s.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe($('curve'));
+
+function seg(id,keyName,parse,fn){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+  st[keyName]=parse(b.dataset.v);$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  if(keyName==='lvl'&&st.lvl!=='base'){st.conn='main';$('conn').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v==='main'))}
+  fn()})}
+document.querySelectorAll('.seg button:not([aria-pressed])').forEach(b=>b.setAttribute('aria-pressed','false'));
+seg('model','model',String,top1);seg('eff','eff',Number,top2);seg('ac','ac',Number,top2);seg('conn','conn',String,top2);seg('lvl','lvl',String,top2);
+$('ticks').innerHTML=[0,3,5,8].map(i=>`<span style="left:${i/8*100}%">$${COSTS[i].toLocaleString('en-US')}</span>`).join('');
+$('cost').addEventListener('input',e=>{st.i=+e.target.value;top1()});
+top1();top2();
+}
+</script></body></html>

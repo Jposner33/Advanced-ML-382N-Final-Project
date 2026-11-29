@@ -1,0 +1,5 @@
+,shock_days,avg_ratio_on_day,median_days_to_normal,share_normal_next_day,share_not_back_in_7_days
+American,5,2.5078133171265455,2.0,0.4,0.0
+Delta,5,3.016798861376995,2.0,0.0,0.0
+United,4,4.7951369180485095,4.0,0.0,0.0
+Southwest,5,4.386046409153583,1.0,0.6,0.0
