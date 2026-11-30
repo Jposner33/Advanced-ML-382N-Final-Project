@@ -108,4 +108,6 @@ Written and run in Google Colab with Python 3. Packages are in `requirements.txt
 
 ## AI use
 
-We used Claude (Anthropic) to help write and debug code, check numbers against notebook outputs, and draft the README, blog and slides. All results come from the notebooks in this repository.
+We used Claude (Anthropic) to help write and debug code, check numbers against notebook outputs, and edit this post and our slides. Every result comes from the notebooks in our GitHub repository, which we ran and checked ourselves.
+
+The models use standard open-source libraries: pandas, NumPy, scikit-learn, PyTorch, LightGBM and statsmodels. No pre-trained model is used in any result.
