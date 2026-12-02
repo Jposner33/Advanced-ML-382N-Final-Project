@@ -5,7 +5,7 @@ Jacob Posner, Isha Singh, Saikumar Raghunatha, Luis Lomelin and Lucia Vargas.
 
 **Question.** Which of the Big 4 U.S. airlines (American, Delta, United, Southwest) would save the most money by predicting controllable delays before departure, counting both direct aircraft costs and missed connections? What explains the difference, and what does the prediction need to know to pay off?
 
-**Answer.** American. On the October–December 2023 test period, acting on the flights our model flags saves American an estimated **$5.30M** (about **$21M a year**), more than Southwest ($3.48M), United ($2.59M) or Delta ($2.25M). American's delays are long (85 minutes on average when delayed) and expensive ($104 per minute), and many land at hubs where passengers miss connections. The prediction only pays off when it knows how late the plane was on its previous flights.
+**Answer.** American. On the October–December 2023 test period, acting on the flights our model flags saves American an estimated **$5.30M** (about **$21M a year**), more than Southwest ($3.48M), United ($2.59M) or Delta ($2.25M). American's delays are long (85 minutes on average when delayed) and expensive (about $102 per minute), and many land at hubs where passengers miss connections. The prediction only pays off when it knows how late the plane was on its previous flights.
 
 - **Interactive calculator:** [codepen.io/Jacob-L-Posner/pen/vEmvgvY](https://codepen.io/Jacob-L-Posner/pen/vEmvgvY). Change the action cost and the other assumptions and see each airline's savings. A copy is in [`calculator/index.html`](calculator/index.html).
 - **Blog post:** link added once published on Medium.
@@ -108,6 +108,6 @@ Written and run in Google Colab with Python 3. Packages are in `requirements.txt
 
 ## AI use
 
-We used Claude (Anthropic) to help write and debug code, check numbers against notebook outputs, and edit this post and our slides. Every result comes from the notebooks in our GitHub repository, which we ran and checked ourselves.
+We used Claude (Anthropic) to help write and debug code, check numbers against notebook outputs, and edit our blog post and slides. Every result comes from the notebooks in our GitHub repository, which we ran and checked ourselves.
 
 The models use standard open-source libraries: pandas, NumPy, scikit-learn, PyTorch, LightGBM and statsmodels. No pre-trained model is used in any result.
