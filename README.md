@@ -8,7 +8,7 @@ Jacob Posner, Isha Singh, Saikumar Raghunatha, Luis Lomelin and Lucia Vargas.
 **Answer.** American. On the October–December 2023 test period, acting on the flights our model flags saves American an estimated **$5.30M** (about **$21M a year**), more than Southwest ($3.48M), United ($2.59M) or Delta ($2.25M). American's delays are long (85 minutes on average when delayed) and expensive (about $102 per minute), and many land at hubs where passengers miss connections. The prediction only pays off when it knows how late the plane was on its previous flights.
 
 - **Interactive calculator:** [codepen.io/Jacob-L-Posner/pen/vEmvgvY](https://codepen.io/Jacob-L-Posner/pen/vEmvgvY). Change the action cost and the other assumptions and see each airline's savings. A copy is in [`calculator/index.html`](calculator/index.html).
-- **Blog post:** link added once published on Medium.
+- **Blog post:** [Which Big 4 Airline Saves the Most from Predicting Delays?](https://medium.com/@jposner_71503/which-big-4-airline-saves-the-most-from-predicting-delays-6c6dc46bede9) (Medium)
 
 ## Results (Oct–Dec 2023 test, main case)
 
